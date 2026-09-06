@@ -1,6 +1,6 @@
 {
   "name": "minidocs-cli",
-  "version": "2026.9.8",
+  "version": "2026.9.9",
   "description": "CLI for managing MiniDocs knowledge bases on Halo.",
   "keywords": [
     "cli",

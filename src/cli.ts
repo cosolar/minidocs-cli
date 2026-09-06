@@ -66,9 +66,9 @@ async function main(): Promise<void> {
   }
 
   cli.parse(process.argv, { run: false });
-  if (!cli.matchedCommand) {
+  if (!cli.matchedCommand && cli.args.length > 0) {
     throw new CliError(
-      `Unknown command "${args[0]}". Run \`minidocs --help\` for available commands.`,
+      `Unknown command "${cli.args[0]}". Run \`minidocs --help\` for available commands.`,
     );
   }
   await cli.runMatchedCommand();
