@@ -1,6 +1,6 @@
 {
   "name": "minidocs-cli",
-  "version": "0.1.0",
+  "version": "2026.9.6",
   "description": "CLI for managing MiniDocs knowledge bases on Halo.",
   "keywords": [
     "cli",
@@ -12,6 +12,11 @@
   ],
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cosolar/minidocs-cli.git"
+  },
+  "homepage": "https://github.com/cosolar/minidocs-cli#readme",
   "bin": {
     "minidocs": "dist/cli.js"
   },
@@ -23,6 +28,7 @@
   "scripts": {
     "dev": "tsx src/cli.ts",
     "build": "tsc",
+    "prepublishOnly": "pnpm build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm test && pnpm build"
