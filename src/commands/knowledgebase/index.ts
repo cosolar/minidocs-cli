@@ -1,4 +1,5 @@
 import { input, select } from "@inquirer/prompts";
+import axios from "axios";
 import cac, { type CAC } from "cac";
 
 import { tryRunCommandCliRoute } from "../../utils/command-router.js";
@@ -15,7 +16,7 @@ import {
   parsePositiveNumberOption,
 } from "../../utils/options.js";
 import { printJson } from "../../utils/output.js";
-import { RuntimeContext } from "../../utils/runtime.js";
+import { RuntimeContext, type MiniDocsClients } from "../../utils/runtime.js";
 import {
   printKnowledgeBase,
   printKnowledgeBaseExportSuccess,
@@ -105,6 +106,32 @@ function normalizeStrategy(value: string | undefined): "overwrite" | "skip" {
   throw new CliError("Invalid --strategy value: expected `overwrite` or `skip`.");
 }
 
+export async function resolveKnowledgeBaseName(
+  clients: MiniDocsClients,
+  nameOrSlug: string,
+): Promise<string> {
+  const encoded = encodeURIComponent(nameOrSlug);
+  try {
+    await clients.axios.get(`${KNOWLEDGE_BASE_API}/${encoded}`);
+    return nameOrSlug;
+  } catch (error) {
+    if (!axios.isAxiosError(error) || error.response?.status !== 404) {
+      throw error;
+    }
+  }
+
+  const response = await clients.axios.get<KnowledgeBaseList>(KNOWLEDGE_BASE_API, {
+    params: { page: 1, size: 100 },
+  });
+  const matched = response.data.items.find((item) => item.spec.slug === nameOrSlug);
+  if (!matched || !matched.metadata.name) {
+    throw new CliError(
+      `Knowledge base "${nameOrSlug}" not found. It must be either a metadata name or an exact slug.`,
+    );
+  }
+  return matched.metadata.name;
+}
+
 async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
   const knowledgeBaseCli = cac("minidocs knowledgebase");
 
@@ -138,8 +165,9 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--json", "Output JSON")
     .action(async (name: string, options: KnowledgeBaseCommandOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
+      const resolvedName = await resolveKnowledgeBaseName(clients, name);
       const response = await clients.axios.get<KnowledgeBase>(
-        `${KNOWLEDGE_BASE_API}/${encodeURIComponent(name)}`,
+        `${KNOWLEDGE_BASE_API}/${encodeURIComponent(resolvedName)}`,
       );
       printKnowledgeBase(response.data, options.json);
     });
@@ -189,8 +217,9 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--share-expires-at <datetime>", "Share expiry in ISO-8601 format")
     .action(async (name: string, options: KnowledgeBaseUpdateOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
+      const resolvedName = await resolveKnowledgeBaseName(clients, name);
       const existingResponse = await clients.axios.get<KnowledgeBase>(
-        `${KNOWLEDGE_BASE_API}/${encodeURIComponent(name)}`,
+        `${KNOWLEDGE_BASE_API}/${encodeURIComponent(resolvedName)}`,
       );
       const existing = existingResponse.data;
       const displayName = await promptForDisplayName(options.displayName, "update");
@@ -200,7 +229,7 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
         existing,
       );
       const response = await clients.axios.put<KnowledgeBase>(
-        `${KNOWLEDGE_BASE_API}/${encodeURIComponent(name)}`,
+        `${KNOWLEDGE_BASE_API}/${encodeURIComponent(resolvedName)}`,
         payload,
       );
       printKnowledgeBase(response.data, options.json);
@@ -213,6 +242,7 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--force", "Delete without confirmation")
     .action(async (name: string, options: KnowledgeBaseDeleteOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
+      const resolvedName = await resolveKnowledgeBaseName(clients, name);
 
       if (
         !(await confirmDangerousAction(
@@ -229,7 +259,7 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
         return;
       }
 
-      await clients.axios.delete(`${KNOWLEDGE_BASE_API}/${encodeURIComponent(name)}`);
+      await clients.axios.delete(`${KNOWLEDGE_BASE_API}/${encodeURIComponent(resolvedName)}`);
 
       if (options.json) {
         printJson({ deleted: true, name });
@@ -268,9 +298,14 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
         throw new CliError("`minidocs knowledgebase export` requires --names <names>.");
       }
 
+      const resolvedNames: string[] = [];
+      for (const name of names) {
+        resolvedNames.push(await resolveKnowledgeBaseName(clients, name));
+      }
+
       const response = await clients.axios.post<ArrayBuffer>(
         `${KNOWLEDGE_BASE_API}/export`,
-        { names },
+        { names: resolvedNames },
         { responseType: "arraybuffer" },
       );
 
@@ -384,14 +419,16 @@ export async function tryRunKnowledgeBaseCommand(
   args: string[],
   runtime: RuntimeContext,
 ): Promise<boolean> {
+  const normalizedArgs = args[0] === "kb" ? ["knowledgebase", ...args.slice(1)] : args;
   return tryRunCommandCliRoute({
     command: "knowledgebase",
     cliName: "minidocs knowledgebase",
-    args,
+    args: normalizedArgs,
     buildCli: () => buildKnowledgeBaseCli(runtime),
   });
 }
 
 export function registerKnowledgeBaseCommands(cli: CAC): void {
-  cli.command("knowledgebase", "Knowledge base management commands");
+  cli.command("knowledgebase", "Knowledge base management commands (alias: kb)");
+  cli.command("kb", "Knowledge base management commands (alias of knowledgebase)");
 }

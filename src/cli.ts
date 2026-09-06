@@ -13,7 +13,7 @@ import {
   tryRunKnowledgeBaseCommand,
 } from "./commands/knowledgebase/index.js";
 import { getCompletionCandidates, renderCompletionScript } from "./utils/completion.js";
-import { formatError } from "./utils/errors.js";
+import { CliError, formatError } from "./utils/errors.js";
 import { RuntimeContext } from "./utils/runtime.js";
 
 const cli = cac("minidocs");
@@ -66,6 +66,11 @@ async function main(): Promise<void> {
   }
 
   cli.parse(process.argv, { run: false });
+  if (!cli.matchedCommand) {
+    throw new CliError(
+      `Unknown command "${args[0]}". Run \`minidocs --help\` for available commands.`,
+    );
+  }
   await cli.runMatchedCommand();
 }
 

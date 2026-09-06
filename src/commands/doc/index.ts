@@ -1,6 +1,7 @@
 import { input } from "@inquirer/prompts";
 import cac, { type CAC } from "cac";
 
+import { resolveKnowledgeBaseName } from "../knowledgebase/index.js";
 import { tryRunCommandCliRoute } from "../../utils/command-router.js";
 import { confirmDangerousAction } from "../../utils/confirmation.js";
 import { CliError } from "../../utils/errors.js";
@@ -139,7 +140,8 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--size <number>", "Page size", { default: 20 })
     .action(async (kbName: string, options: DocListOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
-      const response = await clients.axios.get<KnowledgeBaseDocList>(docsApi(kbName), {
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
+      const response = await clients.axios.get<KnowledgeBaseDocList>(docsApi(resolvedKbName), {
         params: {
           keyword: options.keyword || undefined,
           phase: normalizeDocPhaseFilter(options.phase),
@@ -156,8 +158,9 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--json", "Output JSON")
     .action(async (kbName: string, options: DocCommandOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
       const response = await clients.axios.get<DocTreeNode[]>(
-        `${CONSOLE_API_BASE}/knowledgebases/${encodeURIComponent(kbName)}/tree`,
+        `${CONSOLE_API_BASE}/knowledgebases/${encodeURIComponent(resolvedKbName)}/tree`,
       );
       printDocTree(response.data, options.json);
     });
@@ -168,7 +171,8 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--json", "Output JSON")
     .action(async (kbName: string, docName: string, options: DocCommandOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
-      const response = await clients.axios.get<KnowledgeBaseDoc>(docApi(kbName, docName));
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
+      const response = await clients.axios.get<KnowledgeBaseDoc>(docApi(resolvedKbName, docName));
       printDoc(response.data, options.json);
     });
 
@@ -188,10 +192,11 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--phase <phase>", "Phase: draft (default) or published")
     .action(async (kbName: string, options: DocMutationOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
       const title = await promptForDocTitle(options.title, options.file, "create");
       const raw = await resolveDocRaw(options.raw, options.file);
-      const payload = buildDocPayload(kbName, { ...options, title, raw }, "create");
-      const response = await clients.axios.post<KnowledgeBaseDoc>(docsApi(kbName), payload);
+      const payload = buildDocPayload(resolvedKbName, { ...options, title, raw }, "create");
+      const response = await clients.axios.post<KnowledgeBaseDoc>(docsApi(resolvedKbName), payload);
       printDoc(response.data, options.json);
     });
 
@@ -211,12 +216,18 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--phase <phase>", "Phase: draft or published")
     .action(async (kbName: string, docName: string, options: DocMutationOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
-      const existingResponse = await clients.axios.get<KnowledgeBaseDoc>(docApi(kbName, docName));
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
+      const existingResponse = await clients.axios.get<KnowledgeBaseDoc>(
+        docApi(resolvedKbName, docName),
+      );
       const existing = existingResponse.data;
       const title = await promptForDocTitle(options.title, options.file, "update");
       const raw = await resolveDocRaw(options.raw, options.file);
-      const payload = buildDocPayload(kbName, { ...options, title, raw }, "update", existing);
-      const response = await clients.axios.put<KnowledgeBaseDoc>(docApi(kbName, docName), payload);
+      const payload = buildDocPayload(resolvedKbName, { ...options, title, raw }, "update", existing);
+      const response = await clients.axios.put<KnowledgeBaseDoc>(
+        docApi(resolvedKbName, docName),
+        payload,
+      );
       printDoc(response.data, options.json);
     });
 
@@ -227,6 +238,7 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--force", "Delete without confirmation")
     .action(async (kbName: string, docName: string, options: DocDeleteOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
 
       if (
         !(await confirmDangerousAction(
@@ -243,7 +255,7 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
         return;
       }
 
-      await clients.axios.delete(docApi(kbName, docName));
+      await clients.axios.delete(docApi(resolvedKbName, docName));
 
       if (options.json) {
         printJson({ deleted: true, knowledgeBaseName: kbName, docName });
@@ -259,7 +271,8 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--json", "Output JSON")
     .action(async (kbName: string, docName: string, options: DocCommandOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
-      await clients.axios.post(`${docApi(kbName, docName)}/publish`);
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
+      await clients.axios.post(`${docApi(resolvedKbName, docName)}/publish`);
       printDocPublishResult(kbName, docName, true, options.json);
     });
 
@@ -269,7 +282,8 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--json", "Output JSON")
     .action(async (kbName: string, docName: string, options: DocCommandOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
-      await clients.axios.post(`${docApi(kbName, docName)}/unpublish`);
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
+      await clients.axios.post(`${docApi(resolvedKbName, docName)}/unpublish`);
       printDocPublishResult(kbName, docName, false, options.json);
     });
 
@@ -283,6 +297,7 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--after <docName>", "Insert after the given sibling")
     .action(async (kbName: string, docName: string, options: DocMoveOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
       const body: Record<string, unknown> = {};
       if (options.parent !== undefined) {
         body.parentName = options.parent.trim() || null;
@@ -301,7 +316,7 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
         body.afterName = options.after.trim() || undefined;
       }
 
-      await clients.axios.post(`${docApi(kbName, docName)}/move`, body);
+      await clients.axios.post(`${docApi(resolvedKbName, docName)}/move`, body);
       printDocMoveResult(kbName, docName, options.json);
     });
 
@@ -312,9 +327,13 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--output <file>", "Output Markdown path")
     .action(async (kbName: string, docName: string, options: DocExportOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
-      const response = await clients.axios.get<string>(`${docApi(kbName, docName)}/export`, {
-        responseType: "text",
-      });
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
+      const response = await clients.axios.get<string>(
+        `${docApi(resolvedKbName, docName)}/export`,
+        {
+          responseType: "text",
+        },
+      );
 
       const outputPath =
         options.output?.trim() || `${docName.replace(/[^a-zA-Z0-9._-]/g, "-")}.md`;
@@ -330,6 +349,7 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
     .option("--parent <docName>", "Parent document name for imported docs")
     .action(async (kbName: string, options: DocImportOptions) => {
       const { clients } = await runtime.getClientsForOptions(options);
+      const resolvedKbName = await resolveKnowledgeBaseName(clients, kbName);
       const files = (options.files ?? "")
         .split(",")
         .map((item) => item.trim())
@@ -349,7 +369,10 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
         form.append("parentName", options.parent.trim());
       }
 
-      const response = await clients.axios.post<{ count: number }>(`${docsApi(kbName)}/import`, form);
+      const response = await clients.axios.post<{ count: number }>(
+        `${docsApi(resolvedKbName)}/import`,
+        form,
+      );
       printDocImportResult(kbName, response.data.count ?? 0, files.length, options.json);
     });
 

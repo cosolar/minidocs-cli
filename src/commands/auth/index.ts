@@ -1,4 +1,5 @@
 import { input, password, select } from "@inquirer/prompts";
+import type { DetailedUser } from "@halo-dev/api-client";
 import cac, { type CAC } from "cac";
 
 import type { AuthType, MiniDocsProfile, StoredMiniDocsProfile } from "../../shared/profile.js";
@@ -65,7 +66,11 @@ export function createProfileTimestamp(existing?: Pick<StoredMiniDocsProfile, "c
   };
 }
 
-async function validateProfile(profile: MiniDocsProfile, runtime: RuntimeContext, json = false) {
+async function validateProfile(
+  profile: MiniDocsProfile,
+  runtime: RuntimeContext,
+  json = false,
+): Promise<DetailedUser> {
   printExecutionTarget(
     {
       profileName: profile.name,
@@ -75,7 +80,16 @@ async function validateProfile(profile: MiniDocsProfile, runtime: RuntimeContext
   );
   const clients = runtime.getClientsForResolvedProfile(profile);
   const response = await clients.console.user.getCurrentUserDetail();
-  return response.data;
+  const data: DetailedUser = response.data;
+  if (!data.user?.metadata?.name) {
+    throw new CliError(
+      "Authentication validation failed: the response is not a valid user object. " +
+        "This usually means the request was redirected to the login page. " +
+        "Halo console APIs require a Bearer Personal Access Token, " +
+        "rerun `minidocs auth login` with --auth-type bearer --token <PAT>.",
+    );
+  }
+  return data;
 }
 
 export function resolveAuthProfileUseName(

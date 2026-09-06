@@ -36,7 +36,7 @@ minidocs auth login
 minidocs auth current
 
 # 3. 创建知识库
-minidocs knowledgebase create --display-name "我的知识库" --slug my-kb --public true
+minidocs kb create --display-name "我的知识库" --slug my-kb --public true
 
 # 4. 在知识库下创建文档（读取本地 Markdown 文件）
 minidocs doc create my-kb --title "Hello" --file hello.md
@@ -74,19 +74,21 @@ minidocs auth login \
 | `auth profile delete <name>` | 删除 profile（连同钥匙串凭据） |
 | `auth profile doctor` | 校验已保存的 profile 与凭据是否可用 |
 
-### knowledgebase
+### kb
+
+知识库命令的简写为 `kb`，完整写法 `knowledgebase` 同样可用（互为别名）。
 
 | 命令 | 说明 |
 | --- | --- |
-| `knowledgebase list` | 分页列出知识库（`--keyword` / `--public-visible` / `--sort-by` / `--page` / `--size`） |
-| `knowledgebase get <name>` | 显示知识库详情（`name` 支持 name 或 slug） |
-| `knowledgebase create` | 创建知识库（`--display-name` 必填） |
-| `knowledgebase update <name>` | 更新知识库 |
-| `knowledgebase delete <name>` | 删除知识库（级联删除其文档，需确认或 `--force`） |
-| `knowledgebase stats` | 显示聚合统计（总数、公开/私有数、文档数、增长量等） |
-| `knowledgebase export` | 按 `--names` 导出知识库为 ZIP |
-| `knowledgebase import` | 从 ZIP 导入知识库（`--strategy overwrite\|skip`，overwrite 需确认或 `--force`） |
-| `knowledgebase import-preview` | 预览 ZIP 中的可导入项，不写数据 |
+| `kb list` | 分页列出知识库（`--keyword` / `--public-visible` / `--sort-by` / `--page` / `--size`） |
+| `kb get <name>` | 显示知识库详情（`name` 支持 name 或 slug） |
+| `kb create` | 创建知识库（`--display-name` 必填） |
+| `kb update <name>` | 更新知识库 |
+| `kb delete <name>` | 删除知识库（级联删除其文档，需确认或 `--force`） |
+| `kb stats` | 显示聚合统计（总数、公开/私有数、文档数、增长量等） |
+| `kb export` | 按 `--names` 导出知识库为 ZIP |
+| `kb import` | 从 ZIP 导入知识库（`--strategy overwrite\|skip`，overwrite 需确认或 `--force`） |
+| `kb import-preview` | 预览 ZIP 中的可导入项，不写数据 |
 
 创建/更新知识库可选字段：`--display-name`、`--slug`、`--description`、`--logo`、`--cover`、`--public`、`--members`、`--tags`、`--priority`、`--share-enabled`、`--share-password`、`--share-expires-at`。
 

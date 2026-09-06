@@ -3,6 +3,7 @@ import axios, { type AxiosInstance } from "axios";
 
 import type { MiniDocsProfile } from "../shared/profile.js";
 import { ConfigStore } from "./config-store.js";
+import { CliError } from "./errors.js";
 import { printExecutionTarget } from "./output.js";
 import { normalizeBaseUrl } from "./url.js";
 
@@ -29,7 +30,7 @@ export function buildAuthHeader(profile: MiniDocsProfile): string {
 }
 
 function createAxiosClient(profile: MiniDocsProfile): AxiosInstance {
-  return axios.create({
+  const instance = axios.create({
     baseURL: normalizeBaseUrl(profile.baseUrl),
     timeout: 30_000,
     maxBodyLength: Infinity,
@@ -38,6 +39,25 @@ function createAxiosClient(profile: MiniDocsProfile): AxiosInstance {
       Authorization: buildAuthHeader(profile),
     },
   });
+
+  instance.interceptors.response.use(
+    (response) => {
+      const contentType = response.headers["content-type"];
+      if (typeof contentType === "string" && contentType.toLowerCase().includes("text/html")) {
+        throw new CliError(
+          `Received an HTML page instead of JSON from ${response.config.url ?? "(unknown url)"}. ` +
+            "This usually means the request was not authenticated and was redirected to the login page. " +
+            "Halo console APIs require a Bearer Personal Access Token, run `minidocs auth login` with --auth-type bearer --token <PAT>.",
+        );
+      }
+      return response;
+    },
+    (error) => {
+      throw error;
+    },
+  );
+
+  return instance;
 }
 
 export class RuntimeContext {

@@ -10,6 +10,64 @@ const ROOT_FLAGS = [...HELP_FLAGS, "-v", "--version"];
 const PROFILE_JSON_FLAGS = ["--profile", "--json", ...HELP_FLAGS];
 const FORCE_FLAGS = ["--force", ...PROFILE_JSON_FLAGS];
 
+const KNOWLEDGEBASE_NODE: CompletionNode = {
+  flags: HELP_FLAGS,
+  subcommands: {
+    list: {
+      flags: [
+        ...PROFILE_JSON_FLAGS,
+        "--keyword",
+        "--public-visible",
+        "--sort-by",
+        "--page",
+        "--size",
+      ],
+    },
+    get: { flags: PROFILE_JSON_FLAGS },
+    create: {
+      flags: [
+        ...PROFILE_JSON_FLAGS,
+        "--display-name",
+        "--slug",
+        "--description",
+        "--logo",
+        "--cover",
+        "--public",
+        "--members",
+        "--tags",
+        "--priority",
+        "--share-enabled",
+        "--share-password",
+        "--share-expires-at",
+      ],
+    },
+    update: {
+      flags: [
+        ...PROFILE_JSON_FLAGS,
+        "--display-name",
+        "--slug",
+        "--description",
+        "--logo",
+        "--cover",
+        "--public",
+        "--members",
+        "--tags",
+        "--priority",
+        "--share-enabled",
+        "--share-password",
+        "--share-expires-at",
+      ],
+    },
+    delete: { flags: FORCE_FLAGS },
+    stats: { flags: PROFILE_JSON_FLAGS },
+    export: { flags: [...PROFILE_JSON_FLAGS, "--names", "--output"] },
+    import: {
+      flags: [...PROFILE_JSON_FLAGS, "--file", "--strategy", "--force"],
+    },
+    "import-preview": { flags: [...PROFILE_JSON_FLAGS, "--file"] },
+  },
+};
+
 const COMPLETION_TREE: CompletionNode = {
   flags: ROOT_FLAGS,
   subcommands: {
@@ -44,63 +102,8 @@ const COMPLETION_TREE: CompletionNode = {
         },
       },
     },
-    knowledgebase: {
-      flags: HELP_FLAGS,
-      subcommands: {
-        list: {
-          flags: [
-            ...PROFILE_JSON_FLAGS,
-            "--keyword",
-            "--public-visible",
-            "--sort-by",
-            "--page",
-            "--size",
-          ],
-        },
-        get: { flags: PROFILE_JSON_FLAGS },
-        create: {
-          flags: [
-            ...PROFILE_JSON_FLAGS,
-            "--display-name",
-            "--slug",
-            "--description",
-            "--logo",
-            "--cover",
-            "--public",
-            "--members",
-            "--tags",
-            "--priority",
-            "--share-enabled",
-            "--share-password",
-            "--share-expires-at",
-          ],
-        },
-        update: {
-          flags: [
-            ...PROFILE_JSON_FLAGS,
-            "--display-name",
-            "--slug",
-            "--description",
-            "--logo",
-            "--cover",
-            "--public",
-            "--members",
-            "--tags",
-            "--priority",
-            "--share-enabled",
-            "--share-password",
-            "--share-expires-at",
-          ],
-        },
-        delete: { flags: FORCE_FLAGS },
-        stats: { flags: PROFILE_JSON_FLAGS },
-        export: { flags: [...PROFILE_JSON_FLAGS, "--names", "--output"] },
-        import: {
-          flags: [...PROFILE_JSON_FLAGS, "--file", "--strategy", "--force"],
-        },
-        "import-preview": { flags: [...PROFILE_JSON_FLAGS, "--file"] },
-      },
-    },
+    knowledgebase: KNOWLEDGEBASE_NODE,
+    kb: KNOWLEDGEBASE_NODE,
     doc: {
       flags: HELP_FLAGS,
       subcommands: {
