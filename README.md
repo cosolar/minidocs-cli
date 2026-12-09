@@ -1,38 +1,62 @@
 # minidocs-cli
 
-一体化命令行工具，用一个 `minidocs` 命令管理两个平台的 MiniDocs 内容：
+MiniDocs 生态的配套命令行工具。它服务于两个项目——如果你正在使用其中之一，这个 CLI 就是它的终端管理入口：
 
-- `minidocs halo ...`：Halo 平台上的 [MiniDocs 插件](https://github.com)，基于 Halo Console REST API（`console.api.minidocs.halo.run/v1alpha1`）。
-- `minidocs app ...`：MiniDocs 自建平台（独立部署版），基于其 Console / Portal API。
+| 项目 | 它是什么 | 对应命令 |
+| --- | --- | --- |
+| [halo-plugin-minidocs](https://github.com/cosolar/halo-plugin-minidocs) | 运行在 [Halo](https://halo.run) 上的 MiniDocs 知识库插件 | `minidocs halo ...` |
+| [minidocs](https://github.com/cosolar/minidocs) | 可独立部署的开源 Markdown 知识库平台 | `minidocs app ...` |
 
-两个平台的配置、凭据与环境变量完全隔离，互不影响。
+> 不用打开网页后台，就能在本地或 CI 中创建知识库、批量导入 Markdown、读写文档、发布内容、迁移数据，也可以交给 AI Agent 通过 Skills 自动执行。
 
-## 功能特性
+`minidocs` 一个命令包含两个命名空间，配置、凭据与环境变量完全隔离：
 
-- **双命名空间**：`halo` 与 `app` 各有一套完整命令，结构清晰，不会混淆。
-- **多站点 profile（Halo）**：支持 `basic` / `bearer` 两种认证，凭据通过系统钥匙串安全存储。
-- **自建平台账号（app）**：独立 `app.json` 配置与 `MINIDOCS_APP_*` 环境变量，支持组织切换、默认知识库。
-- **知识库管理**：列表、详情、创建、更新、删除、统计、导入导出。
-- **文档管理**：目录树、读取、新建、更新、移动、重命名、发布、删除、导入导出。
-- **结构化输出**：所有命令支持 `--json`，便于脚本与 Agent 使用；危险操作默认二次确认。
-- **Shell 补全**：内置 `completion bash|zsh`。
+- `minidocs halo ...`：面向 Halo 插件版，基于 Halo Console REST API（`console.api.minidocs.halo.run/v1alpha1`）。
+- `minidocs app ...`：面向自建平台，基于其 Console / Portal API。
+
+不想手动敲命令？仓库内置两个 Agent Skills，安装后可以让 Claude Code、Codex、TRAE 等智能体直接管理内容，见 [Agent Skills](#agent-skills)。
+
+## 我该用哪一套命令？
+
+| 你的情况 | 使用 |
+| --- | --- |
+| Halo 站点已安装 `halo-plugin-minidocs` | `minidocs halo` |
+| 独立部署了 `cosolar/minidocs` | `minidocs app` |
+| 两个都在用 | 两套命令共存，互不影响 |
+
+### 两个平台能做什么
+
+| 能力 | Halo 插件版 | 自建平台 |
+| --- | --- | --- |
+| 知识库 | 多库、公开/私有、成员、分享 | 组织/租户、可见性、维护档位、维护名单 |
+| 文档 | 树形结构、草稿/发布、移动排序 | 路径式目录、编辑锁、并发基线校验 |
+| 批量内容 | Markdown 批量导入、ZIP 导出导入 | 文件夹/ZIP 批量导入、图片上传 |
+| 认证 | Halo PAT / Basic Auth + 系统钥匙串 | `mdt_` 访问令牌 + 独立 `app.json` |
+| 其它 | 标签、统计、分享链接 | 组织切换、全文检索、原始 API 调试 |
 
 ## 安装
 
 ```bash
-pnpm install
-pnpm build
-npm link        # 或 npm install -g minidocs-cli
-
-# 开发模式
-pnpm dev -- --help
+npm install -g minidocs-cli
+minidocs --version
 ```
 
 要求 Node.js >= 22。
 
+从源码开发：
+
+```bash
+pnpm install
+pnpm build
+npm link
+pnpm dev -- --help     # 直接运行源码
+```
+
 ## 快速开始
 
-### Halo 平台
+### Halo 平台（[halo-plugin-minidocs](https://github.com/cosolar/halo-plugin-minidocs)）
+
+前提：Halo `>= 2.26.0`，站点已安装 `halo-plugin-minidocs`，并已在 Halo 后台创建个人访问令牌（PAT）。
 
 ```bash
 # 1. 登录并保存 profile
@@ -53,7 +77,9 @@ minidocs halo doc publish my-kb <docName>
 minidocs halo doc tree my-kb
 ```
 
-### 自建平台
+### 自建平台（[cosolar/minidocs](https://github.com/cosolar/minidocs)）
+
+前提：已部署 `cosolar/minidocs`，并拥有 `mdt_` 开头的读写访问令牌。
 
 ```bash
 # 1. 登录（令牌只存本地）
