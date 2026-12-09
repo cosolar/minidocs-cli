@@ -130,7 +130,7 @@ export function buildDocPayload(
 
   if (mode === "create") {
     if (!title) {
-      throw new CliError("`minidocs doc create` requires --title.");
+      throw new CliError("`minidocs halo doc create` requires --title.");
     }
 
     const { raw, content } = resolveRawContent(options.raw, undefined);

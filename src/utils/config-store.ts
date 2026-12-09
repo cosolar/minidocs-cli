@@ -187,7 +187,7 @@ export class ConfigStore {
     const profileName = explicitName ?? config.activeProfile;
 
     if (!profileName) {
-      throw new CliError("No active MiniDocs profile found. Run `minidocs auth login` first.");
+      throw new CliError("No active MiniDocs profile found. Run `minidocs halo auth login` first.");
     }
 
     const profile = config.profiles[profileName];
@@ -254,7 +254,7 @@ export class ConfigStore {
           typeof profile.auth.token === "string")
       ) {
         throw new CliError(
-          `MiniDocs profile "${profileName}" uses an unsupported legacy credential format in config.json. Run \`minidocs auth login --profile ${name}\` again to recreate it securely.`,
+          `MiniDocs profile "${profileName}" uses an unsupported legacy credential format in config.json. Run \`minidocs halo auth login --profile ${name}\` again to recreate it securely.`,
         );
       }
 
@@ -282,7 +282,7 @@ export class ConfigStore {
 
     if (!credentials || credentials.type !== storedProfile.auth.type) {
       throw new CliError(
-        `Credentials for profile "${storedProfile.name}" are missing from the system keyring. Run \`minidocs auth login --profile ${storedProfile.name}\` again to restore them.`,
+        `Credentials for profile "${storedProfile.name}" are missing from the system keyring. Run \`minidocs halo auth login --profile ${storedProfile.name}\` again to restore them.`,
       );
     }
 

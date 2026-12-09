@@ -115,7 +115,7 @@ export function buildKnowledgeBasePayload(
 
   if (mode === "create") {
     if (!displayName) {
-      throw new CliError("`minidocs knowledgebase create` requires --display-name.");
+      throw new CliError("`minidocs halo knowledgebase create` requires --display-name.");
     }
 
     const spec: KnowledgeBaseSpec = {

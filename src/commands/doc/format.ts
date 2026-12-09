@@ -102,7 +102,7 @@ export function printDocList(
   });
 
   if (kbName) {
-    process.stdout.write(`\nUse \`minidocs doc tree ${kbName}\` to view the document tree.\n`);
+    process.stdout.write(`\nUse \`minidocs halo doc tree ${kbName}\` to view the document tree.\n`);
   }
 }
 

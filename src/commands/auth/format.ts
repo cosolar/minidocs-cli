@@ -73,7 +73,7 @@ export function printProfileList(
   }
 
   if (profiles.length === 0) {
-    process.stdout.write("No MiniDocs profiles configured. Run `minidocs auth login` first.\n");
+    process.stdout.write("No MiniDocs profiles configured. Run `minidocs halo auth login` first.\n");
     return;
   }
 
@@ -147,7 +147,7 @@ export function printProfileDoctorReport(
   }
 
   if (report.profiles.length === 0) {
-    process.stdout.write("No MiniDocs profiles configured. Run `minidocs auth login` first.\n");
+    process.stdout.write("No MiniDocs profiles configured. Run `minidocs halo auth login` first.\n");
     return;
   }
 
@@ -172,6 +172,6 @@ export function printProfileDoctorReport(
   }
 
   process.stdout.write(
-    "Profile credential issues detected. Run `minidocs auth login --profile <name>` to restore missing or mismatched credentials.\n",
+    "Profile credential issues detected. Run `minidocs halo auth login --profile <name>` to restore missing or mismatched credentials.\n",
   );
 }

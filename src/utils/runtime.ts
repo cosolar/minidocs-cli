@@ -47,7 +47,7 @@ function createAxiosClient(profile: MiniDocsProfile): AxiosInstance {
         throw new CliError(
           `Received an HTML page instead of JSON from ${response.config.url ?? "(unknown url)"}. ` +
             "This usually means the request was not authenticated and was redirected to the login page. " +
-            "Halo console APIs require a Bearer Personal Access Token, run `minidocs auth login` with --auth-type bearer --token <PAT>.",
+            "Halo console APIs require a Bearer Personal Access Token, run `minidocs halo auth login` with --auth-type bearer --token <PAT>.",
         );
       }
       return response;

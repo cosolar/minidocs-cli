@@ -128,7 +128,7 @@ async function resolveDocRaw(
 }
 
 async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
-  const docCli = cac("minidocs doc");
+  const docCli = cac("minidocs halo doc");
 
   docCli
     .command("list <kb>", "List documents in a knowledge base")
@@ -243,7 +243,7 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
       if (
         !(await confirmDangerousAction(
           {
-            commandPath: "minidocs doc delete",
+            commandPath: "minidocs halo doc delete",
             actionLabel: "Delete",
             resourceLabel: "document",
             resourceName: docName,
@@ -356,7 +356,7 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
         .filter(Boolean);
 
       if (files.length === 0) {
-        throw new CliError("`minidocs doc import` requires --files <files>.");
+        throw new CliError("`minidocs halo doc import` requires --files <files>.");
       }
 
       const form = new FormData();
@@ -396,7 +396,7 @@ async function buildKnowledgeBaseDocCli(runtime: RuntimeContext): Promise<CAC> {
 export async function tryRunDocCommand(args: string[], runtime: RuntimeContext): Promise<boolean> {
   return tryRunCommandCliRoute({
     command: "doc",
-    cliName: "minidocs doc",
+    cliName: "minidocs halo doc",
     args,
     buildCli: () => buildKnowledgeBaseDocCli(runtime),
   });

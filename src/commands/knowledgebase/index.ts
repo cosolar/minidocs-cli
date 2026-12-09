@@ -133,7 +133,7 @@ export async function resolveKnowledgeBaseName(
 }
 
 async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
-  const knowledgeBaseCli = cac("minidocs knowledgebase");
+  const knowledgeBaseCli = cac("minidocs halo knowledgebase");
 
   knowledgeBaseCli
     .command("list", "List knowledge bases")
@@ -247,7 +247,7 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
       if (
         !(await confirmDangerousAction(
           {
-            commandPath: "minidocs knowledgebase delete",
+            commandPath: "minidocs halo knowledgebase delete",
             actionLabel: "Delete",
             resourceLabel: "knowledge base",
             resourceName: name,
@@ -295,7 +295,7 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
         .filter(Boolean);
 
       if (names.length === 0) {
-        throw new CliError("`minidocs knowledgebase export` requires --names <names>.");
+        throw new CliError("`minidocs halo knowledgebase export` requires --names <names>.");
       }
 
       const resolvedNames: string[] = [];
@@ -327,7 +327,7 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
       const filePath = options.file?.trim();
 
       if (!filePath) {
-        throw new CliError("`minidocs knowledgebase import` requires --file <file>.");
+        throw new CliError("`minidocs halo knowledgebase import` requires --file <file>.");
       }
 
       await assertFileExists(filePath, "--file");
@@ -381,7 +381,7 @@ async function buildKnowledgeBaseCli(runtime: RuntimeContext): Promise<CAC> {
       const filePath = options.file?.trim();
 
       if (!filePath) {
-        throw new CliError("`minidocs knowledgebase import-preview` requires --file <file>.");
+        throw new CliError("`minidocs halo knowledgebase import-preview` requires --file <file>.");
       }
 
       await assertFileExists(filePath, "--file");
@@ -422,7 +422,7 @@ export async function tryRunKnowledgeBaseCommand(
   const normalizedArgs = args[0] === "kb" ? ["knowledgebase", ...args.slice(1)] : args;
   return tryRunCommandCliRoute({
     command: "knowledgebase",
-    cliName: "minidocs knowledgebase",
+    cliName: "minidocs halo knowledgebase",
     args: normalizedArgs,
     buildCli: () => buildKnowledgeBaseCli(runtime),
   });

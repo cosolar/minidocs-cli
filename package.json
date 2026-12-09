@@ -1,14 +1,15 @@
 {
   "name": "minidocs-cli",
-  "version": "2026.9.9",
-  "description": "CLI for managing MiniDocs knowledge bases on Halo.",
+  "version": "2027.1.1",
+  "description": "Unified CLI for managing MiniDocs knowledge bases on Halo and self-hosted deployments.",
   "keywords": [
     "cli",
     "halo",
     "knowledge-base",
     "minidocs",
     "docs",
-    "cms"
+    "cms",
+    "self-hosted"
   ],
   "license": "MIT",
   "type": "module",
@@ -22,6 +23,7 @@
   },
   "files": [
     "dist",
+    "skills",
     "README.md",
     "LICENSE"
   ],

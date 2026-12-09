@@ -86,7 +86,7 @@ async function validateProfile(
       "Authentication validation failed: the response is not a valid user object. " +
         "This usually means the request was redirected to the login page. " +
         "Halo console APIs require a Bearer Personal Access Token, " +
-        "rerun `minidocs auth login` with --auth-type bearer --token <PAT>.",
+        "rerun `minidocs halo auth login` with --auth-type bearer --token <PAT>.",
     );
   }
   return data;
@@ -96,7 +96,7 @@ export function resolveAuthProfileUseName(
   name: string | undefined,
   profile: string | undefined,
 ): string {
-  return resolveAuthProfileName(name, profile, "minidocs auth profile use");
+  return resolveAuthProfileName(name, profile, "minidocs halo auth profile use");
 }
 
 export function resolveAuthProfileName(
@@ -122,7 +122,7 @@ export function validateResolvedLoginInput(
 ): Required<Pick<AuthLoginOptions, "profile" | "url" | "authType">> & AuthLoginOptions {
   if (!profile || !url || !authType) {
     throw new CliError(
-      "`minidocs auth login` requires --profile, --url, and --auth-type in non-interactive mode.",
+      "`minidocs halo auth login` requires --profile, --url, and --auth-type in non-interactive mode.",
     );
   }
 
@@ -152,7 +152,7 @@ export function validateResolvedLoginInput(
 }
 
 function buildAuthProfileCli(runtime: RuntimeContext): CAC {
-  const profileCli = cac("minidocs auth profile");
+  const profileCli = cac("minidocs halo auth profile");
 
   profileCli
     .command("list", "List saved profiles")
@@ -175,7 +175,7 @@ function buildAuthProfileCli(runtime: RuntimeContext): CAC {
     .option("--profile <name>", "Profile name to inspect")
     .option("--json", "Output JSON")
     .action(async (name: string | undefined, options: AuthProfileGetOptions) => {
-      const profileName = resolveAuthProfileName(name, options.profile, "minidocs auth profile get");
+      const profileName = resolveAuthProfileName(name, options.profile, "minidocs halo auth profile get");
       const profile = await runtime.configStore.getStoredProfile(profileName);
 
       if (!profile) {
@@ -204,13 +204,13 @@ function buildAuthProfileCli(runtime: RuntimeContext): CAC {
       const profileName = resolveAuthProfileName(
         name,
         options.profile,
-        "minidocs auth profile delete",
+        "minidocs halo auth profile delete",
       );
 
       if (
         !(await confirmDangerousAction(
           {
-            commandPath: "minidocs auth profile delete",
+            commandPath: "minidocs halo auth profile delete",
             actionLabel: "Delete",
             resourceLabel: "profile",
             resourceName: profileName,
@@ -250,7 +250,7 @@ function buildAuthProfileCli(runtime: RuntimeContext): CAC {
 }
 
 function buildAuthCli(runtime: RuntimeContext): CAC {
-  const authCli = cac("minidocs auth");
+  const authCli = cac("minidocs halo auth");
 
   authCli
     .command("login", "Login and save a MiniDocs profile")
@@ -332,7 +332,7 @@ export async function tryRunAuthCommand(args: string[], runtime: RuntimeContext)
   if (
     await tryRunNestedCliRoute({
       branch: "profile",
-      cliName: "minidocs auth profile",
+      cliName: "minidocs halo auth profile",
       args,
       buildCli: () => buildAuthProfileCli(runtime),
     })
@@ -342,7 +342,7 @@ export async function tryRunAuthCommand(args: string[], runtime: RuntimeContext)
 
   return tryRunCommandCliRoute({
     command: "auth",
-    cliName: "minidocs auth",
+    cliName: "minidocs halo auth",
     args,
     buildCli: () => buildAuthCli(runtime),
   });

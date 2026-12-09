@@ -140,7 +140,7 @@ export function printKnowledgeBaseExportSuccess(
   }
 
   process.stdout.write(
-    `Exported ${names.length} knowledge base(s) to ${filePath}. Use \`minidocs knowledgebase import --file ${filePath}\` to restore them.\n`,
+    `Exported ${names.length} knowledge base(s) to ${filePath}. Use \`minidocs halo knowledgebase import --file ${filePath}\` to restore them.\n`,
   );
 }
 
