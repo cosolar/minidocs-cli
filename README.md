@@ -208,8 +208,40 @@ minidocs app search 安装 --kb 产品手册
 | `minidocs-halo` | Halo + `halo-plugin-minidocs` | [skills/minidocs-halo](skills/minidocs-halo) |
 | `minidocs-app` | 自建 / 独立部署的 MiniDocs | [skills/minidocs-app](skills/minidocs-app) |
 
+### 一句话让 Agent 自己安装
+
+把下面这段话直接发给你的 AI 助手（Claude Code、Cursor、Codex、TRAE 等支持 Skills 的宿主），它会自己完成安装与验证：
+
+```text
+请帮我安装 minidocs-cli 的技能包：
+1. 运行 npx skills add cosolar/minidocs-cli -g --all
+   （如果只需要一个平台，改用 -s minidocs-halo 或 -s minidocs-app）
+2. 确认用户级 skills 目录下存在 minidocs-halo/SKILL.md 与 minidocs-app/SKILL.md，
+   且 frontmatter 里的 name 与目录名一致
+3. 运行 minidocs --version、minidocs halo --help、minidocs app --help 验证 CLI
+4. 报告安装路径与验证结果；不要读取或输出用户的访问令牌
+```
+
+也可以自己执行：
+
 ```bash
-# 安装到 Claude Code 用户级 skills 目录
+# 安装两个技能到当前宿主的用户级目录
+npx skills add cosolar/minidocs-cli -g --all
+
+# 只安装其中一个（宿主标识可用 -a 指定，如 claude-code / codex / cursor）
+npx skills add cosolar/minidocs-cli -g -s minidocs-halo -y
+npx skills add cosolar/minidocs-cli -g -s minidocs-app -y
+
+# 只查看仓库里有哪些技能，不安装
+npx skills add cosolar/minidocs-cli --list
+```
+
+> 如果拉取 GitHub 失败，先确认网络或代理；`npm install -g minidocs-cli` 的包里同样包含
+> `skills/` 目录，也可以直接从全局 npm 包复制，避免访问 GitHub。
+
+### 手动复制
+
+```bash
 cp -r skills/minidocs-halo ~/.claude/skills/
 cp -r skills/minidocs-app  ~/.claude/skills/
 ```
