@@ -10,15 +10,15 @@ metadata:
   upstream: https://github.com/cosolar/minidocs
 ---
 
-# MiniDocs 自建平台（app）
+# 极简智库（应用平台）
 
-`minidocs app ...` 管理**独立部署的 MiniDocs**（不是 Halo 插件）。它按「组织 → 知识库 →
+`minidocs app ...` 管理**极简智库（应用平台）**（不是 Halo 插件）。它按「组织 → 知识库 →
 目录 / 文档」的模型工作：文档是知识库内以相对路径定位的 Markdown 文件，支持目录树、
 批量导入、图片上传、编辑锁与乐观并发。
 
 ## 何时使用
 
-- 目标是自建/独立部署的 MiniDocs，例如 `https://docs.example.com` 或本地 `http://localhost:9098/minidocs`。
+- 目标是极简智库（应用平台），例如 `https://docs.example.com` 或本地 `http://localhost:9098/minidocs`。
 - 用户使用 `mdt_` 开头的访问令牌。
 - 需要操作组织（tenant）、默认知识库、目录树、按路径读写文档、批量导入文件夹。
 - 需要全文检索、封面、维护名单、编辑锁或原始 API 调试。
@@ -230,4 +230,4 @@ minidocs app api POST /api/console/<org>/kbs --data '{"name":"临时库"}'
 
 - 完整命令与参数：[references/commands.md](references/commands.md)
 - 常见错误与排查：[references/troubleshooting.md](references/troubleshooting.md)
-- 自建平台仓库：https://github.com/cosolar/minidocs
+- 极简智库（应用平台）仓库：https://github.com/cosolar/minidocs

@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "把本地 ./资料 目录导入到自建 MiniDocs 的「产品手册」知识库，先告诉我大概会导入多少文件。",
+      "prompt": "把本地 ./资料 目录导入到极简智库（应用平台）的「产品手册」知识库，先告诉我大概会导入多少文件。",
       "expected_output": "先确认当前组织与知识库（`minidocs app whoami` / `kb use 产品手册` 或 --kb），然后执行 `minidocs app import ./资料 --target 迁移 --dry-run` 预览文件数、体积、批次与跳过项；不要直接正式导入。"
     },
     {

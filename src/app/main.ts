@@ -68,7 +68,7 @@ export interface AppIo {
 }
 
 /**
- * 自建平台命令入口。io 可注入，测试里用来接管 stdin/stdout 与环境变量。
+ * 极简智库（应用平台）命令入口。io 可注入，测试里用来接管 stdin/stdout 与环境变量。
  * @returns 退出码
  */
 export async function runAppCli(argv: string[], io: AppIo = {}): Promise<number> {

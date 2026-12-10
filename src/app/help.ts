@@ -1,6 +1,6 @@
 import { VERSION } from "./context.js";
 
-export const USAGE = `minidocs app ${VERSION} — MiniDocs 自建平台命令行
+export const USAGE = `minidocs app ${VERSION} — 极简智库（应用平台）命令行
 
 用法:
   minidocs app <命令> [参数]

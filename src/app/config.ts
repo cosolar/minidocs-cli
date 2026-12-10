@@ -6,7 +6,7 @@ import path from "node:path";
 import { CliError, EXIT } from "./errors.js";
 
 /**
- * 自建平台配置与应用配置完全隔离：
+ * 极简智库（应用平台）配置与 Halo 配置完全隔离：
  * - 默认写到与 Halo profile 相同的配置目录，但文件名是 app.json；
  * - 环境变量统一使用 MINIDOCS_APP_ 前缀，避免与 Halo 的配置混淆；
  * - 可用 MINIDOCS_APP_CONF 整份改路径（CI 与临时验证用）。

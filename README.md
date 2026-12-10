@@ -5,14 +5,14 @@ MiniDocs 生态的配套命令行工具。它服务于两个项目——如果�
 | 项目 | 它是什么 | 对应命令 |
 | --- | --- | --- |
 | [halo-plugin-minidocs](https://github.com/cosolar/halo-plugin-minidocs) | 运行在 [Halo](https://halo.run) 上的 MiniDocs 知识库插件 | `minidocs halo ...` |
-| [minidocs](https://github.com/cosolar/minidocs) | 可独立部署的开源 Markdown 知识库平台 | `minidocs app ...` |
+| [minidocs](https://github.com/cosolar/minidocs) | 极简智库（应用平台）：可独立部署的开源 Markdown 知识库平台 | `minidocs app ...` |
 
 > 不用打开网页后台，就能在本地或 CI 中创建知识库、批量导入 Markdown、读写文档、发布内容、迁移数据，也可以交给 AI Agent 通过 Skills 自动执行。
 
 `minidocs` 一个命令包含两个命名空间，配置、凭据与环境变量完全隔离：
 
 - `minidocs halo ...`：面向 Halo 插件版，基于 Halo Console REST API（`console.api.minidocs.halo.run/v1alpha1`）。
-- `minidocs app ...`：面向自建平台，基于其 Console / Portal API。
+- `minidocs app ...`：面向极简智库（应用平台），基于其 Console / Portal API。
 
 不想手动敲命令？仓库内置两个 Agent Skills，安装后可以让 Claude Code、Codex、TRAE 等智能体直接管理内容，见 [Agent Skills](#agent-skills)。
 
@@ -26,7 +26,7 @@ MiniDocs 生态的配套命令行工具。它服务于两个项目——如果�
 
 ### 两个平台能做什么
 
-| 能力 | Halo 插件版 | 自建平台 |
+| 能力 | Halo 插件版 | 极简智库（应用服务平台） |
 | --- | --- | --- |
 | 知识库 | 多库、公开/私有、成员、分享 | 组织/租户、可见性、维护档位、维护名单 |
 | 文档 | 树形结构、草稿/发布、移动排序 | 路径式目录、编辑锁、并发基线校验 |
@@ -77,7 +77,7 @@ minidocs halo doc publish my-kb <docName>
 minidocs halo doc tree my-kb
 ```
 
-### 自建平台（[cosolar/minidocs](https://github.com/cosolar/minidocs)）
+### 极简智库平台（[cosolar/minidocs](https://github.com/cosolar/minidocs)）
 
 前提：已部署 `cosolar/minidocs`，并拥有 `mdt_` 开头的读写访问令牌。
 
@@ -105,7 +105,7 @@ minidocs app search 安装 --kb 产品手册
 | --- | --- |
 | `minidocs --help` | 查看平台总览 |
 | `minidocs halo --help` | 查看 Halo 命令 |
-| `minidocs app --help` | 查看自建平台命令 |
+| `minidocs app --help` | 查看极简智库（应用平台）命令 |
 | `minidocs completion bash\|zsh` | 生成 shell 补全脚本 |
 
 所有子命令都支持 `-h` / `--help` 查看自身用法。
@@ -206,7 +206,7 @@ minidocs app search 安装 --kb 产品手册
 | 技能 | 适用平台 | 目录 |
 | --- | --- | --- |
 | `minidocs-halo` | Halo + `halo-plugin-minidocs` | [skills/minidocs-halo](skills/minidocs-halo) |
-| `minidocs-app` | 自建 / 独立部署的 MiniDocs | [skills/minidocs-app](skills/minidocs-app) |
+| `minidocs-app` | 极简智库（应用平台） | [skills/minidocs-app](skills/minidocs-app) |
 
 ### 一句话让 Agent 自己安装
 
@@ -251,7 +251,7 @@ cp -r skills/minidocs-app  ~/.claude/skills/
 ## 配置与存储
 
 - **Halo**：profile 保存在用户配置目录的 `config.json`，密码 / token 存入系统钥匙串；切换站点用 `minidocs halo auth profile use <name>`。
-- **自建平台**：保存在同一配置目录下的 `app.json`（可用 `MINIDOCS_APP_CONF` 覆盖），支持 `MINIDOCS_APP_BASE` / `MINIDOCS_APP_TOKEN` / `MINIDOCS_APP_ORG` / `MINIDOCS_APP_KB` 环境变量。
+- **极简智库（应用平台）**：保存在同一配置目录下的 `app.json`（可用 `MINIDOCS_APP_CONF` 覆盖），支持 `MINIDOCS_APP_BASE` / `MINIDOCS_APP_TOKEN` / `MINIDOCS_APP_ORG` / `MINIDOCS_APP_KB` 环境变量。
 - 两套配置互不读取、互不覆盖。
 
 ## 开发

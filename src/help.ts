@@ -5,7 +5,7 @@ export function renderRootHelp(): string {
 
 用法:
   minidocs halo <命令> [参数]    Halo 平台（MiniDocs 插件）
-  minidocs app <命令> [参数]     自建平台（MiniDocs 独立部署）
+  minidocs app <命令> [参数]     极简智库（应用平台）
 
 平台:
   halo    认证、知识库、文档管理（Halo Console API）

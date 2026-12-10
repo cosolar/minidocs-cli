@@ -1,7 +1,7 @@
 # minidocs-app 技能安装
 
 本技能遵循 [Agent Skills 开放标准](https://agentskills.io)（`SKILL.md`），用于让 AI 智能体通过
-`minidocs app ...` 管理**独立部署的 MiniDocs**（https://github.com/cosolar/minidocs）。
+`minidocs app ...` 管理**极简智库（应用平台）**（https://github.com/cosolar/minidocs）。
 
 ## 前置条件
 

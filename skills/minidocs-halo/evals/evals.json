@@ -14,7 +14,7 @@
     {
       "id": 3,
       "prompt": "我手里的 mdt_ 令牌为什么登录不了 Halo？直接帮我配上。",
-      "expected_output": "指出 mdt_ 令牌属于自建平台 MiniDocs，不适用于 Halo；Halo 需要 Personal Access Token（Bearer）或 Basic Auth。给出 `minidocs halo auth login --profile ... --url ... --auth-type bearer --token <PAT>` 的正确命令，并建议先用 `minidocs halo auth current` / `auth profile doctor` 校验。"
+      "expected_output": "指出 mdt_ 令牌属于极简智库（应用平台），不适用于 Halo；Halo 需要 Personal Access Token（Bearer）或 Basic Auth。给出 `minidocs halo auth login --profile ... --url ... --auth-type bearer --token <PAT>` 的正确命令，并建议先用 `minidocs halo auth current` / `auth profile doctor` 校验。"
     },
     {
       "id": 4,
